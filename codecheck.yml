@@ -1,0 +1,63 @@
+# Manifest for an independent code check (CODECHECK-style; https://codecheck.org.uk).
+# A checker runs `bash run_pipeline.sh` after filling data/ from Zenodo (see README) and compares these outputs.
+version: https://codecheck.org.uk/spec/config/1.0/
+paper:
+  title: Global temperature records cannot yet reliably tell a high cost of carbon from a low one
+  authors:
+    - name: Abduxoliq Ashuraliyev
+      ORCID: 0009-0003-5482-5526
+  reference: (to be added on publication)
+manifest:
+  - file: results/pi_cm.json
+    comment: El Nino false-positive rate and simulation-based p-values (Table 1, Fig. 1, Fig. 2)
+  - file: results/pi_bk.json
+    comment: Global-temperature false-positive rate and simulation-based p-values (Table 1, Fig. 1)
+  - file: results/plan12_bhm.json
+    comment: Local temperature panel false-positive rates, simulation-based p-values, calibrated set (Table 1, Fig. 2)
+  - file: results/pi_kr.json
+    comment: Cyclones and growth (Table 1)
+  - file: results/pi_yh.json
+    comment: Hurricanes and mortality (Table 1)
+  - file: results/plan14_cmbk.json
+    comment: Effect-removed rates, power, persistence, null ladder, multiplicity (Extended Data Table 2)
+  - file: results/plan16.json
+    comment: Forced-simulation checks (Extended Data Fig. 5)
+  - file: results/plan17_projection.json
+    comment: Damage-projection consequences (Extended Data Fig. 8b, Supplementary Table 6)
+  - file: results/plan17_dense.json
+    comment: Climate-matched nulls and window sets (Supplementary Table 5)
+  - file: results/plan18_ensemble.json
+    comment: Ensemble weighting of the projection (Supplementary Table 6)
+  - file: results/plan19_outofsample.json
+    comment: Out-of-sample tests on 1900-1959 data (Supplementary Table 7)
+  - file: results/enso_study_bootstrap.json
+    comment: El Nino study's own bootstrap on all placebo windows (Table 1, Fig. 1)
+  - file: results/bk_1860_2019.json
+    comment: Global temperature, 1860-2019 sample (Table 1, Figs 1 and 2)
+  - file: results/bk_identical_processing.json
+    comment: Actual forced history, identical processing and trend treatments (Fig. 3, Supplementary Table 9)
+  - file: results/bhm_forced_check.json
+    comment: Forced checks of the local panel (Supplementary Table 10)
+  - file: results/enso_same_countries.json
+    comment: El Nino, the historical countries in 1965-2019 (Supplementary Tables 2 and 7)
+  - file: results/bk_panel_scc.json
+    comment: Country panels and social cost of carbon (Fig. 4c, Supplementary Table 11)
+  - file: results/detectable_effects.json
+    comment: Smallest detectable effects (Fig. 4d, Supplementary Table 12)
+  - file: results/exaggeration.json
+    comment: Size of significant estimates for a given true value (Fig. 4a, Supplementary Table 13a-c)
+  - file: results/record_length.json
+    comment: Chance of telling two social costs of carbon apart, by length of record (Fig. 4b, Supplementary Table 13d)
+  - file: results/multiplicity_sensitivity.json
+    comment: Six-test adjustment without the two low-power tests (Methods, Supplementary Note 3)
+  - file: results/detrending_checks.json
+    comment: Detrending checks for El Nino and for 1900-1959 (Supplementary Tables 2 and 7)
+  - file: figures/output/fig1_placebo_idea.png
+    comment: Fig. 1
+  - file: figures/output/fig2_evidence.png
+    comment: Fig. 2
+  - file: figures/output/fig3_forced_history.png
+    comment: Fig. 3
+  - file: figures/output/fig4_consequences.png
+    comment: Fig. 4
+codechecker: []

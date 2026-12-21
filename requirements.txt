@@ -1,0 +1,17 @@
+# Python 3.11+ (developed with 3.13)
+numpy>=2.0
+scipy>=1.13
+pandas>=2.2
+xarray>=2024.1
+matplotlib>=3.8
+geopandas>=1.0
+shapely>=2.0
+pyproj>=3.6
+netCDF4>=1.6
+numba>=0.60          # cyclone engine
+pyarrow>=15          # cyclone engine (IBTrACS parquet)
+rasterio>=1.3        # cyclone engine (population and unit grids)
+openpyxl>=3.1        # Maddison Project Database (1900-1959 tests)
+# only needed to rebuild placebo climates from the cloud (stage 01):
+gcsfs>=2024.1
+zarr>=2.17
