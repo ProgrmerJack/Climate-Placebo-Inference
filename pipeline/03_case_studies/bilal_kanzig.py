@@ -12,6 +12,7 @@ _sys.path.insert(
 from paths import *  # noqa: F401,F403  ROOT, DATA, RAW, DERIVED, PICTRL, RESULTS, FIG, LIB, PIPE
 import glob, json, os, numpy as np, pandas as pd
 from scipy import stats
+from bk_panel import output_effect
 
 OUT = f'{RESULTS}'
 S = pd.read_stata(f'{RAW}/bilal_kanzig/micc_pwt_ts.dta').set_index('year')
@@ -116,9 +117,7 @@ for scaled in (True, False):
             rej, Tt = [], []
             for j in idx:
                 tr = wins[j][1] / wins[j][1].std(ddof=1) * obs_sd
-                lyp = ly0 + np.array(
-                    [sum(mult * irf[min(t - tau, 10)] * tr[tau] for tau in range(t + 1)) for t in range(60)]
-                )
+                lyp = ly0 + mult * output_effect(tr, irf, 2)
                 others = np.array(
                     [lp(s / s.std(ddof=1) * obs_sd, lyp, hs=(6,))[0, 0] for i, (_, s) in enumerate(wins) if i != j][
                         :300

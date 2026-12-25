@@ -62,9 +62,9 @@ if 'YH' in cases:
         observed_paper=obs['yh_paper'].astype(np.float32),
         note=(
             'YH maxs analogue (m/s): state-month max over storms (assigned to their STORM month) of the state-mean '
-            'storm-max wind, STORM v4 NA basin, engine of ENGINE.md. exposure[window, state, month]; window w = '
-            'synthetic years 86w..86w+85; month index 0 = 1930-01 equivalent. UNSCALED; obs_* = paper maxs moments '
-            'for the registered rescaling.'
+            'storm-max wind, STORM v4 NA basin, engine of docs/cyclone_engine.md. exposure[window, state, month]; window w = '
+            'synthetic years 86w..86w+85; month index 0 = 1930-01 equivalent. UNSCALED; obs_* = moments of the '
+            'maximum winds in the paper, for the rescaling.'
         ),
     )
     summary['YH'] = dict(

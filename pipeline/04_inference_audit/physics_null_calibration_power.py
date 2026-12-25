@@ -12,6 +12,7 @@ _sys.path.insert(
 from paths import *  # noqa: F401,F403  ROOT, DATA, RAW, DERIVED, PICTRL, RESULTS, FIG, LIB, PIPE
 import json, numpy as np, pandas as pd
 from scipy import stats
+from bk_panel import output_effect
 
 OUT = f'{RESULTS}'
 
@@ -90,7 +91,7 @@ for mult in (0, 1, 2, 4, 8):
     rej = []
     for j in idx:
         tr = sh[j]
-        lyp = ly0 + np.array([sum(mult * irf[min(t - tau, 10)] * tr[tau] for tau in range(t + 1)) for t in range(60)])
+        lyp = ly0 + mult * output_effect(tr, irf, 2)
         T = np.array([lp(s, lyp, hs=(6,))[0, 0] for s in sh])
         rej.append((1 + np.sum(np.abs(np.delete(T, j)) >= abs(T[j]))) / len(T) <= 0.05)
     pw[f'{mult}x'] = float(np.mean(rej))

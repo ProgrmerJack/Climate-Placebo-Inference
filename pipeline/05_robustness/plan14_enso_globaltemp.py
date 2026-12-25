@@ -13,6 +13,7 @@ _sys.path.insert(
 from paths import *  # noqa: F401,F403  ROOT, DATA, RAW, DERIVED, PICTRL, RESULTS, FIG, LIB, PIPE
 import glob, json, os, numpy as np, pandas as pd
 from scipy import stats
+from bk_panel import output_effect
 
 OUT = f'{RESULTS}'
 HIST = f'{DERIVED}/cmip6_historical'
@@ -380,7 +381,7 @@ assert np.allclose(lpn(sh0, ly0), lp(sh0, ly0, hs=(6,))[0], rtol=1e-8)
 O6, S6 = lpn(sh0, ly0)
 to6 = O6 / S6
 irf = pd.read_csv(f'{RAW}/bilal_kanzig/gshock_tsS.tab', sep='\t').blnrgdppc_world_pwt.values
-conv = lambda s: np.array([sum(irf[min(t - tau, 10)] * s[tau] for tau in range(t + 1)) for t in range(60)])
+conv = lambda s: output_effect(s, irf, 2)
 gobs = conv(np.nan_to_num(sh0))
 BK = {}
 BK['nullimposed_FPR'] = {}

@@ -75,16 +75,22 @@ box(
     8.8,
     5.6,
     1.0,
-    '4,099 unique works (pre-written OpenAlex queries, citation mining;\n18 journals, 2010 to 10 Dec 2026)',
+    '4,099 unique works (OpenAlex queries, citation mining;\n18 journals, 2010 to 10 Dec 2026)',
 )
 box(
     2.2,
     7.3,
     5.6,
     0.9,
-    '~590 matching weather, outcome and persistence vocabulary\n(505 with abstracts + 82 titles screened by hand); ~70 abstracts read',
+    '~590 matching weather, outcome and persistence vocabulary\n(505 with abstracts, 82 by title only); ~70 abstracts assessed',
 )
-box(2.2, 5.8, 5.6, 0.9, '12 papers meet the inclusion rule\n(abstract claims an effect ≥ 3 years; lag or LP design)')
+box(
+    2.2,
+    5.8,
+    5.6,
+    0.9,
+    '12 papers meet the inclusion rule\n(abstract claims an effect ≥ 3 years; lag or local-projection design)',
+)
 box(0.2, 4.0, 3.6, 1.1, '5 with data not obtainable\nwithout login or terms')
 box(4.6, 4.0, 5.2, 1.1, '7 with obtainable data')
 box(
@@ -213,8 +219,8 @@ rows = [
     ('El Niño, studentized', p13['CM']['negctl_stud']['FPR'], p13['CM']['negctl_stud']['CI'], 450),
     ('Global temperature, raw', neg['BK']['negctl']['rate'], neg['BK']['negctl']['CI'], 505),
     ('Global temperature, studentized', p13['BK']['negctl_stud_h6']['FPR'], p13['BK']['negctl_stud_h6']['CI'], 505),
-    ('Local panel, 5-lag joint F', bh['negctl']['S1']['FPR'], bh['negctl']['S1']['CI'], 602),
-    ('Local panel, contemporaneous F', bh['negctl']['S2']['FPR'], bh['negctl']['S2']['CI'], 602),
+    ('Local temperature, five lags', bh['negctl']['S1']['FPR'], bh['negctl']['S1']['CI'], 602),
+    ('Local temperature, same year', bh['negctl']['S2']['FPR'], bh['negctl']['S2']['CI'], 602),
 ]
 fig, axs = plt.subplots(1, 2, figsize=(9.2, 2.9), dpi=200, gridspec_kw={'width_ratios': [1.25, 1]})
 ax = axs[0]
@@ -380,7 +386,7 @@ m = [0, 1, 2, 4, 8]
 ser = [
     (m, [neg['CM']['power_by_multiple'][f'{x}x'] for x in m], S1, 'El Niño (5-year cumulative)'),
     (m, [neg['BK']['power_by_multiple'][f'{x}x'] for x in m], S2, 'Global temperature shocks (6 years)'),
-    ([1, 2, 4], [bh['power_S1'][f'{x}x'] for x in (1, 2, 4)], S3, 'Local panel (5-lag joint test)'),
+    ([1, 2, 4], [bh['power_S1'][f'{x}x'] for x in (1, 2, 4)], S3, 'Local temperature (five lags)'),
     ([1, 2, 4, 8, 16], [0.0776, 0.0603, 0.0948, 0.0690, 0.0603], S4, 'US hurricanes (172 months)'),
 ]
 fig, ax = plt.subplots(figsize=(6.0, 3.2), dpi=200)
@@ -427,7 +433,7 @@ ax.text(1, bym['pooled'] + 0.02, f"pooled {bym['pooled']:.1%}", color=S2, fontsi
 ax.set_xticks([])
 ax.yaxis.set_major_formatter(pct)
 ax.set_xlabel(f'{len(ms_)} models, sorted')
-ax.set_ylabel('False-positive rate (contemporaneous F)')
+ax.set_ylabel('False-alarm rate (same-year test)')
 ax.set_title('a  By model', loc='left', fontsize=8, color=TXT)
 ax = axs[1]
 nn = np.array([nm[k] for k in ms_])

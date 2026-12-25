@@ -2,8 +2,9 @@
 were known. The published SCC (US$1,207; 95% interval 399-2,015) rests on the country-panel response to the global temperature shock, so
 (1) the panel is reproduced (lib/bk_panel.py) and tested with the same placebo climates as the world aggregate, and (2) the study's growth model
 (lib/bk_model.py) translates scaled responses into the SCC and the welfare loss. (3) the calibrated intervals are repeated with the actual forced history added to every
-placebo climate, uncentred and centred on the placebo mean. Usage: python ... S | L | SF | LF | report (S: 1960-2019, L: 1860-2019, F: with forcing;
-without argument everything). Output results/bk_panel_scc.json."""
+placebo climate, uncentred and centred on the placebo mean. (4) the same for 1860-2019 without shocks in the years of the two world wars (see influential_years.py).
+Usage: python ... S | L | LW | SF | LF | LWF | report (S: 1960-2019, L: 1860-2019, W: without the war years, F: with forcing; without argument everything).
+Output results/bk_panel_scc.json."""
 
 import os as _os, sys as _sys  # repository paths (see paths.py)
 
@@ -15,7 +16,7 @@ _sys.path.insert(
 from paths import *  # noqa: F401,F403  ROOT, DATA, RAW, DERIVED, PICTRL, RESULTS, FIG, LIB, PIPE
 import json, sys, numpy as np, pandas as pd
 import bk_model as M
-from bk_panel import Panel
+from bk_panel import USD2020, WARS, Panel
 
 ident = (
     open(f'{ROOT}/pipeline/05_robustness/global_temperature_identical_processing.py')
@@ -43,10 +44,11 @@ CFG = {
         41.8263685923952,
     ),
 }
-GRID = np.round(np.arange(-1, 4.0001, 0.05), 2)
+GRID = np.round(np.arange(-3, 8.0001, 0.05), 2)
 
 
 def run(k):
+    tag, k = k, k[0]
     ns = {'__file__': __file__}
     exec('from paths import *\n' + ident, ns)
     f, t, v, tv, L, scc0, w0 = CFG[k]
@@ -60,6 +62,10 @@ def run(k):
     ob = np.array([P.fit(pre[h], P.shock) for h in range(11)])
     dmax = float(np.abs(ob - np.column_stack([irf, se])).max())
     assert dmax < 1e-4, dmax
+    if tag == 'LW':
+        P.skip = WARS
+        pre = {h: P.prepare(h) for h in range(11)}
+        ob = np.array([P.fit(pre[h], P.shock) for h in range(11)])
     B = np.stack([P.fit_many(pre[h], sh) for h in range(11)], 1)
     T = B[:, :, 0] / B[:, :, 1]
     rej = np.abs(T) > 1.96
@@ -127,6 +133,16 @@ def run(k):
     d = (scc(1.01) - scc(0.99)) / 0.02
     z = 1.96 * np.mean(se[2:7] / np.abs(irf[2:7]))
     o['scc_interval_study_method'] = [scc(1.0) - z * d, scc(1.0) + z * d]
+    if tag == 'LW':  # the response without the war years, converted as in the study (published temperature response)
+        zw = M.damage(ob[:, 0], temp)[0]
+        f = lambda m: M.counterfactual(m * zw, M.CO2SIZE * pulse, scc=True)
+        z = 1.96 * np.mean(ob[2:7, 1] / np.abs(ob[2:7, 0]))
+        d = (f(1.01) - f(0.99)) / 0.02
+        o['own_response'] = {
+            'est_se': ob.tolist(),
+            'scc': f(1.0),
+            'scc_interval_study_method': [f(1.0) - z * d, f(1.0) + z * d],
+        }
     o['scc_by_multiple'] = {str(m): scc(m) for m in GRID}
     o['welfare_by_multiple'] = {str(m): wel(m) for m in GRID if -1 <= m <= 4}
     for q, p in cur.items():
@@ -138,7 +154,7 @@ def run(k):
             'touches_grid_edge': bool(a <= GRID[0] or b >= GRID[-1]),
         }
     val = np.array([o['scc_by_multiple'][str(m)] for m in GRID])
-    o['multiple_with_scc_185'] = float(np.interp(185.0, val, GRID))
+    o['multiple_with_scc_185'] = float(np.interp(185.0 * USD2020, val, GRID))
     s0 = o['multiple_with_scc_185']
     # p of a social cost of carbon of US$185, for the main windows and for every other way of cutting the control runs (window starts shifted by o steps of 10 or 11 years, or 29)
     GC = ns['GC']
@@ -170,9 +186,9 @@ def run(k):
                 }
             )
     o['p_at_scc_185'] = {q: o['p_at_scc_185_by_window_set'][0][q] for q in QS}
-    json.dump(o, open(f'{RESULTS}/_bk_panel_scc_{k}.json', 'w'), indent=1, default=float)
+    json.dump(o, open(f'{RESULTS}/_bk_panel_scc_{tag}.json', 'w'), indent=1, default=float)
     print(
-        k,
+        tag,
         json.dumps(
             {a: b for a, b in o.items() if a not in ('p_curves', 'scc_by_multiple', 'welfare_by_multiple', 'FPR_by_h')},
             default=float,
@@ -186,12 +202,14 @@ def run_forced(k):
     """calibrated intervals and p-values of US$185 when every placebo climate also contains the actual forced history"""
     import glob
 
+    tag, k = k, k[0]
     ns = {'__file__': __file__}
     exec('from paths import *\n' + ident, ns)
     f, t, v, tv, L, scc0, w0 = CFG[k]
     pub = pd.read_csv(f'{RAW}/bilal_kanzig/{t}', sep='\t')
     irf = pub['b' + v].values
     P = Panel(f'{RAW}/bilal_kanzig/{f}', k, irf)
+    P.skip = WARS if tag == 'LW' else ()
     W = ns['windows'](L)
     e = {'glob': glob, 'np': np, '_os': _os, 'DERIVED': DERIVED}
     exec(
@@ -228,7 +246,9 @@ def run_forced(k):
             at[m] = r
         return at[m]
 
-    s0 = float(np.interp(185.0, [scc(m) for m in (0, 0.05, 0.1, 0.15, 0.2, 0.25)], (0, 0.05, 0.1, 0.15, 0.2, 0.25)))
+    s0 = float(
+        np.interp(185.0 * USD2020, [scc(m) for m in (0, 0.05, 0.1, 0.15, 0.2, 0.25)], (0, 0.05, 0.1, 0.15, 0.2, 0.25))
+    )
     o = {'n_windows': len(sh), 'multiple_with_scc_185': s0, 'p_no_effect': ps(0.0), 'p_at_scc_185': ps(s0)}
     for q in ps(0.0):
         a = np.array([m for m in GRID if ps(m)[q] > 0.05])
@@ -241,22 +261,24 @@ def run_forced(k):
             'touches_grid_edge': bool(lo <= GRID[0] or hi >= GRID[-1]),
             'gaps_inside': int(sum(lo < m < hi and ps(m)[q] <= 0.05 for m in GRID)),
         }
-    json.dump(o, open(f'{RESULTS}/_bk_panel_scc_{k}F.json', 'w'), indent=1, default=float)
-    print(k + 'F', json.dumps(o, default=float), flush=True)
+    json.dump(o, open(f'{RESULTS}/_bk_panel_scc_{tag}F.json', 'w'), indent=1, default=float)
+    print(tag + 'F', json.dumps(o, default=float), flush=True)
 
 
-a = sys.argv[1:] or ['S', 'L', 'SF', 'LF', 'report']
+a = sys.argv[1:] or ['S', 'L', 'LW', 'SF', 'LF', 'LWF', 'report']
 for k in a:
-    if k in CFG:
+    if k in ('S', 'L', 'LW'):
         run(k)
-    elif k in ('SF', 'LF'):
-        run_forced(k[0])
+    elif k in ('SF', 'LF', 'LWF'):
+        run_forced(k[:-1])
     else:
         fs = {
             '1960_2019': 'S',
             '1860_2019': 'L',
             '1960_2019_with_actual_forcing': 'SF',
             '1860_2019_with_actual_forcing': 'LF',
+            '1860_2019_without_wars': 'LW',
+            '1860_2019_without_wars_with_actual_forcing': 'LWF',
         }
         json.dump(
             {n: json.load(open(f'{RESULTS}/_bk_panel_scc_{q}.json')) for n, q in fs.items()},

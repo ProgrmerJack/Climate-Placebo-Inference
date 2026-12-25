@@ -15,6 +15,7 @@ _sys.path.insert(
 from paths import *  # noqa: F401,F403  ROOT, DATA, RAW, DERIVED, PICTRL, RESULTS, FIG, LIB, PIPE
 import json, os, sys, numpy as np, pandas as pd
 from scipy import stats
+from bk_panel import output_effect
 
 OUT = f'{RESULTS}'
 GRID = np.round(np.arange(-3, 6.0001, 0.05), 2)
@@ -164,7 +165,7 @@ exec(src)
 sh = [s / s.std(ddof=1) * obs_sd for _, s in wins]
 irf = pd.read_csv(f'{RAW}/bilal_kanzig/gshock_tsS.tab', sep='\t').blnrgdppc_world_pwt.values
 s0_ = np.nan_to_num(sh0)
-gobs = np.array([sum(irf[min(t - tau, 10)] * s0_[tau] for tau in range(t + 1)) for t in range(60)])
+gobs = output_effect(s0_, irf, 2)
 pk = []
 for m in GRID:
     ym = ly0 - m * gobs

@@ -11,7 +11,7 @@ from paths import *  # noqa: F401,F403  ROOT, DATA, RAW, DERIVED, PICTRL, RESULT
 import sys, time
 
 sys.path.insert(0, f'{PIPE}/02_cyclone_placebos')
-import numpy as np, pandas as pd, engine, prep, common
+import numpy as np, engine, prep, common
 
 t = time.time()
 G = engine.load_grid(with_pop=True)
@@ -68,6 +68,6 @@ np.savez_compressed(
     choi_countries=np.array(ch_c),
     choi_years=np.arange(1980, 2020),
     choi_bins=np.array(['ts_v2 [18,33) m/s', 'cat1_v2 [33,50) m/s', 'cat3_v2 >=50 m/s']),
-    note='engine = ENGINE.md (IBTrACS v04r01); paper = each paper\'s own observed exposure; units: YH m/s (state-month), Krichene share of population (country-year), Choi percent of land cells (country-year-bin)',
+    note='engine = docs/cyclone_engine.md (IBTrACS v04r01); paper = each paper\'s own observed exposure; units: YH m/s (state-month), Krichene share of population (country-year), Choi percent of land cells (country-year-bin)',
 )
 print('saved', time.time() - t)

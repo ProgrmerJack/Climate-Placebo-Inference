@@ -3,7 +3,11 @@
 control-run windows and tested against the unchanged control-run null. Criterion as for the single-series designs: mean share p <= 0.05 at most 7.5% and
 upper bound at most 15%. (2) In the main analysis placebo windows are linearly detrended, whereas the observed temperatures keep their warming trend.
 Here the actual forced history is kept: control-run windows plus the
-multi-model mean country temperature of 1960-2010, and each model's own 1960-2010 run. Output results/bhm_forced_check.json.
+multi-model mean country temperature of 1960-2010, and each model's own 1960-2010 run. (3) Added last: the checks that the global-temperature study gets
+elsewhere, for the effect in the year of the warmth. Country trends of another order (none, linear or cubic instead of quadratic), the two periods into which
+the study itself divides its data (1961-1989 and 1990-2010), two equal halves, 1995-2010, and all years without the six country-years that Curtin & Burgess
+(2026) leave out (Rwanda 1994, Armenia 1992, Georgia 1992, Oman 1968, Iraq 2004, Guinea-Bissau 1998); each with the simulated climates of (1) and with the
+actual forced history added as in (2). Output results/bhm_forced_check.json.
 """
 
 import os as _os, sys as _sys  # repository paths (see paths.py)
@@ -132,7 +136,7 @@ print(
 # ---------- (2) the actual forced history, not detrended
 i0 = 1960 - 1850
 F = np.mean([T[i0 : i0 + W] - T[i0 : i0 + W].mean(0) for T in H.values()], 0)
-rows = []
+rows, forced_panels = [], []
 gate_ = [m for m in passm if os.path.exists(f'{DERIVED}/bhm_country_tas/btas_{m}.npz')]
 for m in gate_:
     T = np.load(f'{DERIVED}/bhm_country_tas/btas_{m}.npz')['T'][50:].astype(float)
@@ -140,7 +144,8 @@ for m in gate_:
         continue
     for i in range(0, T.shape[0] - W + 1, W):
         S = T[i : i + W] - T[i : i + W].mean(0) + F
-        rows.append([m, *stats_(to_panel(S, resid(S).std(0, ddof=1)))])
+        forced_panels.append(to_panel(S, resid(S).std(0, ddof=1)))
+        rows.append([m, *stats_(forced_panels[-1])])
 C_ = pd.DataFrame(rows, columns=['model'] + CN)
 res['control_plus_actual_forcing'] = describe(C_)
 own = pd.DataFrame(
@@ -157,6 +162,77 @@ for k in ('control_detrended (main analysis)', 'control_plus_actual_forcing', 'e
         res[k]['n'],
         {a: round(b['FPR'], 3) for a, b in res[k]['FPR'].items()},
         {a: round(b, 4) for a, b in res[k]['p_observed'].items()},
+        flush=True,
+    )
+# ---------- (3) other trends, periods and influential country-years
+d_ = D.iloc[s0_.idx]
+iso_, yr_, y_ = d_.iso.values, d_.year.values, d_.growthWDI.values
+rain = d_[['UDel_precip_popweight', 'UDel_precip_popweight_2']].values
+SIX = {('RWA', 1994), ('ARM', 1992), ('GEO', 1992), ('OMN', 1968), ('IRQ', 2004), ('GNB', 1998)}
+six = np.array([q in SIX for q in zip(iso_, yr_)])
+assert six.sum() == 6
+CLIMATES = {'control': np.array(wins), 'with_actual_forcing': np.array(forced_panels)}
+
+
+def variant(keep, order):
+    """effect in the same year, with country trends up to the given order, for the observations in keep: observed estimates and p-values"""
+    # countries with too few years are fitted exactly by their own trend and carry no information
+    n_ = pd.Series(iso_).map(pd.Series(iso_[keep]).value_counts()).fillna(0).values
+    k = np.where(keep & (n_ > order + 1))[0]
+    c = pd.get_dummies(iso_[k]).values.astype(float)
+    u = (yr_[k] - yr_[k].mean()) / 10
+    Z = [c, pd.get_dummies(yr_[k], drop_first=True).values.astype(float)] + [
+        c * u[:, None] ** q for q in range(1, order + 1)
+    ]
+    Q, R = np.linalg.qr(np.column_stack(Z + [rain[k]]))
+    Q = np.linalg.qr(np.column_stack(Z + [rain[k]])[:, np.abs(np.diag(R)) > 1e-8 * np.abs(np.diag(R)).max()])[0]
+    left = lambda M: M - Q @ (Q.T @ M)
+    y, gc = left(y_[k][:, None])[:, 0], pd.Categorical(iso_[k]).codes
+    G, N = gc.max() + 1, len(k)
+    fac = G / (G - 1) * (N - 1) / (N - Q.shape[1] - 2)
+
+    def one(t):
+        t = t[s0_.idx[k]]
+        X = left(np.column_stack([t, t**2]))
+        A = np.linalg.inv(X.T @ X)
+        b = A @ (X.T @ y)
+        sc = np.zeros((G, 2))
+        np.add.at(sc, gc, X * (y - X @ b)[:, None])
+        V = fac * A @ (sc.T @ sc) @ A
+        c25 = np.array([1.0, 50.0])
+        return [b @ np.linalg.solve(V, b) / 2, 100 * c25 @ b, c25 @ b / np.sqrt(c25 @ V @ c25)]
+
+    ob = one(t_obs)
+    o = {'n': N, 'countries': int(G), 'F': ob[0], 'effect_at_25C_per_cent': ob[1], 't_at_25C': ob[2]}
+    for name, W_ in CLIMATES.items():
+        P0 = np.array([one(t) for t in W_])
+        o[f'p_{name}'] = {
+            a: pval(P0[:, j], ob[j]) for j, a in enumerate(('joint', 'effect_at_25C_raw', 'effect_at_25C_stud'))
+        }
+    return o
+
+
+ALL = np.ones(len(yr_), bool)
+VARIANTS = {
+    'as published (quadratic country trends)': (ALL, 2),
+    'no country trends': (ALL, 0),
+    'linear country trends': (ALL, 1),
+    'cubic country trends': (ALL, 3),
+    '1961-1989': (yr_ <= 1989, 2),
+    '1990-2010': (yr_ >= 1990, 2),
+    '1961-1985': (yr_ <= 1985, 2),
+    '1986-2010': (yr_ >= 1986, 2),
+    '1995-2010': (yr_ >= 1995, 2),
+    'without six country-years': (~six, 2),
+}
+res['other_trends_and_periods'] = {}
+for name, v in VARIANTS.items():
+    q = res['other_trends_and_periods'][name] = variant(*v)
+    print(
+        name,
+        q['n'],
+        round(q['effect_at_25C_per_cent'], 2),
+        {a: [round(x, 3) for x in q[f'p_{a}'].values()] for a in CLIMATES},
         flush=True,
     )
 json.dump(res, open(f'{OUT}/bhm_forced_check.json', 'w'), indent=1, default=float)

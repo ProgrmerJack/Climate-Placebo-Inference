@@ -18,7 +18,7 @@ if LIB not in sys.path:
 for _d in (RESULTS, FIG, PICTRL):
     os.makedirs(_d, exist_ok=True)
 # Global-temperature windows before the shock filter of Bilal & Kanzig. Default: only the mean is removed, so that placebo and observed series are both
-# filtered with their trend, as in the study. GMST_DETREND=1 removes a linear trend first (the first version of the analysis, reported as a sensitivity check).
+# filtered with their trend, as in the study. GMST_DETREND=1 removes a linear trend first (reported as a sensitivity check).
 GMST_DETREND = os.environ.get('GMST_DETREND', '0') == '1'
 
 

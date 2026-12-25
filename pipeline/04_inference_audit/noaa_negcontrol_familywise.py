@@ -1,5 +1,6 @@
-"""(a) BHM familywise any-J FPR (omitted from studentized_negcontrols_multiplicity.py, computed later);
-(b) POST HOC: BK real-exposure negative control with BK's own NOAA global series (micc_bu_ts.dta gtmp_noaa_aw, 1857-1949), same pipeline as the Berkeley Earth control in studentized_negcontrols_multiplicity.py.
+"""(a) Local-temperature panel (BHM): share of simulated climates in which the joint test is significant for at least one lag length;
+(b) post hoc: global temperature (BK), observed climates before the outcome period from the study's own NOAA series (micc_bu_ts.dta gtmp_noaa_aw,
+1857-1949), processed like the Berkeley Earth series in studentized_negcontrols_multiplicity.py.
 Output results/posthoc_v3.json."""
 
 import os as _os, sys as _sys  # repository paths (see paths.py)
@@ -87,7 +88,7 @@ res['BHM_familywise_anyJ'] = {
     'FPR': k / n,
     'CI': ci(k, n),
     'n': n,
-    'note': 'registered PLAN13 §5; omitted from plan13.py; computed after REVIEW14 (declared)',
+    'note': 'share of simulated climates in which the joint test is significant for at least one lag length (0, 1, 3 or 5)',
 }
 print(res['BHM_familywise_anyJ'], flush=True)
 json.dump(res, open(f'{OUT}/posthoc_v3.json', 'w'), indent=1, default=float)

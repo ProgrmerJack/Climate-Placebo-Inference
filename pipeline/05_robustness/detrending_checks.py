@@ -1,7 +1,8 @@
 """Detrending checks, added after the main results were known. El Nino (1965-2019): the main analysis removes a linear trend from every placebo window but
 not from the observed series; here both are treated alike (neither detrended, or both). Global temperature (1900-1959): the main analysis detrends
 neither series; here both are detrended. The 1960-2019 and
-1860-2019 global-temperature samples are treated in global_temperature_identical_processing.py. Output results/detrending_checks.json.
+1860-2019 global-temperature samples are treated in global_temperature_identical_processing.py. Also here: world output 1960-2019 with the lags of output taken
+from the years before 1960 (the study's code cuts the series to 1960-2019 first). Output results/detrending_checks.json.
 """
 
 import os as _os, sys as _sys  # repository paths (see paths.py)
@@ -74,5 +75,21 @@ for tag, recs in (
         'p_stud': pval(R[:, 0] / R[:, 1], est / se),
         'FPR_nw': rate(np.abs(R[:, 0] / R[:, 1]) > 1.96),
     }
+# ---- global temperature 1960-2019: lags of output from before 1960
+bk = {'__file__': __file__}
+exec(open(f'{ROOT}/pipeline/03_case_studies/bilal_kanzig.py').read().split("res = {'gate': gate")[0], bk)
+bk['YRS'] = np.arange(1950, 2020)
+ly = bk['S'].lnrgdppc_world_pwt.reindex(bk['YRS']).values
+bk['rec'] = bk['S'].recessiondates.reindex(bk['YRS']).values
+pad = lambda s: np.r_[np.full(10, np.nan), s]  # no shocks before 1960
+o = bk['lp'](pad(bk['sh0']), ly, (6,))[0]
+T = np.array([bk['lp'](pad(s / s.std(ddof=1) * bk['obs_sd']), ly, (6,))[0] for _, s in bk['wins']])
+res['global_temperature_1960_2019_output_lags_from_before_1960'] = {
+    'est_se': o.tolist(),
+    'n': len(T),
+    'p_raw': pval(T[:, 0], o[0]),
+    'p_stud': pval(T[:, 0] / T[:, 1], o[0] / o[1]),
+    'FPR_nw': rate(np.abs(T[:, 0] / T[:, 1]) > 1.96),
+}
 json.dump(res, open(f'{RESULTS}/detrending_checks.json', 'w'), indent=1)
 print(json.dumps(res, indent=0))

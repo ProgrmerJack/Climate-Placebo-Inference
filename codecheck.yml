@@ -2,26 +2,28 @@
 # A checker runs `bash run_pipeline.sh` after filling data/ from Zenodo (see README) and compares these outputs.
 version: https://codecheck.org.uk/spec/config/1.0/
 paper:
-  title: Global temperature records cannot yet reliably tell a high cost of carbon from a low one
+  title: Historical evidence for a very high social cost of carbon is weaker than it appears
   authors:
     - name: Abduxoliq Ashuraliyev
       ORCID: 0009-0003-5482-5526
   reference: (to be added on publication)
 manifest:
   - file: results/pi_cm.json
-    comment: El Nino false-positive rate and simulation-based p-values (Table 1, Fig. 1, Fig. 2)
+    comment: El Nino false-alarm rate and simulation-based p-values (Table 1, Fig. 1, Extended Data Fig. 5)
   - file: results/pi_bk.json
-    comment: Global-temperature false-positive rate and simulation-based p-values (Table 1, Fig. 1)
+    comment: Global-temperature false-alarm rate and simulation-based p-values (Table 1, Fig. 1)
   - file: results/plan12_bhm.json
-    comment: Local temperature panel false-positive rates, simulation-based p-values, calibrated set (Table 1, Fig. 2)
+    comment: Local temperature panel false-alarm rates, simulation-based p-values, calibrated set (Table 1, Extended Data Fig. 5)
   - file: results/pi_kr.json
     comment: Cyclones and growth (Table 1)
+  - file: results/kr_meboot_placebo.csv
+    comment: The cyclone study's own bootstrap on all placebo windows (Table 1, Fig. 1)
   - file: results/pi_yh.json
     comment: Hurricanes and mortality (Table 1)
   - file: results/plan14_cmbk.json
-    comment: Effect-removed rates, power, persistence, null ladder, multiplicity (Extended Data Table 2)
+    comment: Effect-removed rates, power, persistence, statistical nulls, multiplicity (Extended Data Table 2)
   - file: results/plan16.json
-    comment: Forced-simulation checks (Extended Data Fig. 5)
+    comment: Forced-simulation checks (Extended Data Fig. 6)
   - file: results/plan17_projection.json
     comment: Damage-projection consequences (Extended Data Fig. 8b, Supplementary Table 6)
   - file: results/plan17_dense.json
@@ -33,31 +35,53 @@ manifest:
   - file: results/enso_study_bootstrap.json
     comment: El Nino study's own bootstrap on all placebo windows (Table 1, Fig. 1)
   - file: results/bk_1860_2019.json
-    comment: Global temperature, 1860-2019 sample (Table 1, Figs 1 and 2)
+    comment: Global temperature, 1860-2019 sample (Table 1, Fig. 1, Extended Data Fig. 5)
   - file: results/bk_identical_processing.json
-    comment: Actual forced history, identical processing and trend treatments (Fig. 3, Supplementary Table 9)
+    comment: Forced history, identical processing and trend treatments (Supplementary Fig. 6, Supplementary Table 9)
   - file: results/bhm_forced_check.json
-    comment: Forced checks of the local panel (Supplementary Table 10)
+    comment: Checks of the local-temperature study with historical forcing, other trends and other periods (Supplementary Table 10)
   - file: results/enso_same_countries.json
     comment: El Nino, the historical countries in 1965-2019 (Supplementary Tables 2 and 7)
   - file: results/bk_panel_scc.json
-    comment: Country panels and social cost of carbon (Fig. 4c, Supplementary Table 11)
+    comment: Country panels and social cost of carbon (Table 1, Figs 1 and 2b, Supplementary Tables 11 and 16e)
   - file: results/detectable_effects.json
-    comment: Smallest detectable effects (Fig. 4d, Supplementary Table 12)
+    comment: Power and smallest detectable effects (Table 1, Supplementary Figs 4 and 7, Supplementary Table 12)
   - file: results/exaggeration.json
-    comment: Size of significant estimates for a given true value (Fig. 4a, Supplementary Table 13a-c)
+    comment: Size of significant estimates for a given true value (Fig. 2a, Supplementary Fig. 8, Supplementary Table 13a-c, e-g)
   - file: results/record_length.json
-    comment: Chance of telling two social costs of carbon apart, by length of record (Fig. 4b, Supplementary Table 13d)
+    comment: Chance of telling two social costs of carbon apart, by length of record (Fig. 4b, Supplementary Tables 13d and 14d)
+  - file: results/distinguishing_tests.json
+    comment: Which tests can tell the two social costs of carbon apart with records to 2019, and what they find (Fig. 4a, Supplementary Table 14a-c)
+  - file: results/influential_years.json
+    comment: Global-temperature estimates without single episodes such as the world wars (Fig. 3a, c, Supplementary Fig. 5, Supplementary Table 16a-d)
+  - file: results/world_wars_other_data.json
+    comment: The years of the world wars in other data on output and temperature (Fig. 3b, Supplementary Table 18)
+  - file: results/leave_out_years.json
+    comment: Headline estimates of the five studies without any five years (Fig. 3d, Supplementary Table 19)
+  - file: results/cost_of_carbon_update.json
+    comment: Published distributions of the social cost of carbon updated with the calibrated evidence (Fig. 2c, Supplementary Table 20)
+  - file: results/local_temperature_persistence.json
+    comment: Whether country temperatures can tell lasting from brief damage (Supplementary Table 17)
   - file: results/multiplicity_sensitivity.json
     comment: Six-test adjustment without the two low-power tests (Methods, Supplementary Note 3)
   - file: results/detrending_checks.json
     comment: Detrending checks for El Nino and for 1900-1959 (Supplementary Tables 2 and 7)
   - file: figures/output/fig1_placebo_idea.png
     comment: Fig. 1
-  - file: figures/output/fig2_evidence.png
+  - file: figures/output/fig2_cost_of_carbon.png
     comment: Fig. 2
-  - file: figures/output/fig3_forced_history.png
+  - file: figures/output/fig3_what_the_evidence_rests_on.png
     comment: Fig. 3
-  - file: figures/output/fig4_consequences.png
+  - file: figures/output/fig4_longer_records.png
     comment: Fig. 4
+  - file: figures/output/fig4_evidence.png
+    comment: Extended Data Fig. 5
+  - file: figures/output/sfig4_detectable.png
+    comment: Supplementary Fig. 4
+  - file: figures/output/sfig5_episodes.png
+    comment: Supplementary Fig. 5
+  - file: figures/output/sfig6_forced_history.png
+    comment: Supplementary Fig. 6
+  - file: figures/output/sfig8_dollars.png
+    comment: Supplementary Fig. 8
 codechecker: []

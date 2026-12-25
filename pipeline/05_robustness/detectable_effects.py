@@ -13,6 +13,7 @@ _sys.path.insert(
 )
 from paths import *  # noqa: F401,F403  ROOT, DATA, RAW, DERIVED, PICTRL, RESULTS, FIG, LIB, PIPE
 import json, sys, numpy as np, pandas as pd
+from bk_panel import output_effect
 
 A, B = f'{ROOT}/pipeline/03_case_studies/', f'{ROOT}/pipeline/05_robustness/'
 PARTS = ['CM', 'BK60', 'BK160', 'PANEL60', 'PANEL160', 'KR', 'BHM']
@@ -87,7 +88,7 @@ def bk(tag):
     if tag.startswith('BK'):
         irf = pd.read_csv(f"{RAW}/bilal_kanzig/gshock_ts{'S' if S else 'L'}.tab", sep='\t').iloc[:, 3].values
         ly, s0 = (ns['ly0'], np.asarray(ns['sh0'], float)) if S else (ns['lyL'], ns['shL0'])
-        eff = lambda s: np.array([sum(irf[min(t - k, 10)] * s[k] for k in range(t + 1)) for t in range(len(s))])
+        eff = lambda s: output_effect(s, irf, 2 if S else 4)
         fit = (lambda s, y: ns['lpn'](s, y)) if S else (lambda s, y: ns['lpl'](s, y))
         y0 = ly - eff(s0)
         stat = lambda y: np.array([np.divide(*fit(s, y)) for s in sh])

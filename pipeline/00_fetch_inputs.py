@@ -1,6 +1,6 @@
 """Download the inputs whose licences do not allow redistribution in the Zenodo record:
 Callahan & Mankin replication data (GitHub), HadISST (Met Office) and the Berkeley Earth global summary.
-All other inputs are in the record (version 2).
+All other inputs are in the record (version 3).
 """
 
 import os, sys, subprocess, urllib.request, gzip, shutil

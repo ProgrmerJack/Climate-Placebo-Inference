@@ -1,4 +1,4 @@
-"""Core estimator for the Young & Hsiang (Nature 2024) audit.
+"""Core estimator for the Young & Hsiang (Nature 2024) design.
 
 Model (their scripts/01-prep-lags.do, 02/05 .do; Eq. 8):
   y_{s,t} = sum_{l=-72..240} b_l w_{s,t-l} + state x calendar-month FE + month-of-sample FE

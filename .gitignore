@@ -1,2 +1,20 @@
+# paper files, kept outside the repository
 manuscript/
 NCC_submission_LaTeX/
+
+# filled from the Zenodo record or written by the pipeline
+data/*
+!data/README.md
+results/*
+!results/README.md
+figures/output/*
+!figures/output/.gitkeep
+climate-placebo-inference-data.zip*
+data_plan19_historical.zip
+data_additions_v*.zip
+precomputed_results_plan*.zip
+
+# Python
+__pycache__/
+*.pyc
+.venv/

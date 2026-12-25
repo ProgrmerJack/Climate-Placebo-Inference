@@ -13,6 +13,7 @@ _sys.path.insert(
 from paths import *  # noqa: F401,F403  ROOT, DATA, RAW, DERIVED, PICTRL, RESULTS, FIG, LIB, PIPE
 import glob, json, os, numpy as np, pandas as pd
 from scipy import stats
+from bk_panel import output_effect
 
 exec(open(f'{ROOT}/pipeline/05_robustness/plan14_enso_globaltemp.py').read().split("res = {}")[0].split('"""', 2)[2])
 HIST = f'{DERIVED}/cmip6_historical'
@@ -261,7 +262,7 @@ BK['validation'] = validate(bkstat, memT, ('T',), yrsT, list(range(1870, 1889)),
 res['BK'] = BK
 json.dump(res, open(f'{OUT}/plan15_cmbk.json', 'w'), indent=1, default=float)
 irf = pd.read_csv(f'{RAW}/bilal_kanzig/gshock_tsS.tab', sep='\t').blnrgdppc_world_pwt.values
-conv = lambda s: np.array([sum(irf[min(t - tau, 10)] * s[tau] for tau in range(t + 1)) for t in range(60)])
+conv = lambda s: output_effect(s, irf, 2)
 gob = conv(np.nan_to_num(sh0))
 Gw = [conv(s) for s in sh]
 pwb = {}

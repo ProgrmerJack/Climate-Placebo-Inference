@@ -15,6 +15,7 @@ _sys.path.insert(
 from paths import *  # noqa: F401,F403  ROOT, DATA, RAW, DERIVED, PICTRL, RESULTS, FIG, LIB, PIPE
 import glob, json, os, numpy as np, pandas as pd
 from scipy import stats
+from bk_panel import output_effect
 
 exec(
     open(f'{ROOT}/pipeline/05_robustness/plan14_enso_globaltemp.py').read().split("res = {}")[0].split('"""', 2)[2]
@@ -176,7 +177,7 @@ print(
     flush=True,
 )
 # ---------------- published effect removed from the outcome, and calibrated set
-conv = lambda s: np.array([sum(irfL[min(t - k, 10)] * s[k] for k in range(t + 1)) for t in range(nL)])
+conv = lambda s: output_effect(s, irfL, P)
 gob = conv(shL0)
 Sm = [s for s, k in zip(S, main) if k]
 res['FPR_effect_removed'] = {str(m): rate([abs(np.divide(*lpl(s, lyL - m * gob))) > 1.96 for s in Sm]) for m in (1.0,)}

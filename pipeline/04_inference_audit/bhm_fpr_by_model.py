@@ -9,7 +9,7 @@ _sys.path.insert(
     or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..')),
 )
 from paths import *  # noqa: F401,F403  ROOT, DATA, RAW, DERIVED, PICTRL, RESULTS, FIG, LIB, PIPE
-import glob, json, os, sys, numpy as np, pandas as pd
+import json, os, sys, numpy as np
 from scipy import stats
 
 sys.path.insert(0, f'{LIB}')

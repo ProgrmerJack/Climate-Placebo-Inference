@@ -13,6 +13,7 @@ _sys.path.insert(
 from paths import *  # noqa: F401,F403  ROOT, DATA, RAW, DERIVED, PICTRL, RESULTS, FIG, LIB, PIPE
 import glob, json, os, numpy as np, pandas as pd
 from scipy import stats
+from bk_panel import output_effect
 
 OUT = f'{RESULTS}'
 MPD = f'{RAW}/historical/mpd2023_web.xlsx'
@@ -21,7 +22,7 @@ RECON = f'{DERIVED}/enso_reconstruction/enso_recon_1871_2019.csv'
 CMP = f'{RAW}/callahan_mankin/Panel/ENSO_Growth_Panel_1960-2019.csv'
 IRF = f'{RAW}/bilal_kanzig/gshock_tsS.tab'
 C35 = 'ARG AUS AUT BEL BOL BRA CAN CHE CHL COL DEU DNK ESP FIN FRA GBR GRC IND ISL ITA JPN LBR LKA MEX NLD NOR NZL PER PRT ROU RUS SWE URY USA VEN'.split()
-GRID = np.round(np.arange(-3, 6.0001, 0.05), 2)
+GRID = np.round(np.arange(-3, 15.0001, 0.05), 2)
 
 
 def pval(T, to):
@@ -134,7 +135,7 @@ for m in passm:
 sd_h = sh.std(ddof=1)
 W = [s / s.std(ddof=1) * sd_h for _, s in wins]
 irf = pd.read_csv(IRF, sep='\t').blnrgdppc_world_pwt.values
-gobs = np.array([sum(irf[min(t - tau, 10)] * sh[tau] for tau in range(t + 1)) for t in range(len(sh))])
+gobs = output_effect(sh, irf, 2)
 BK = {'n_windows': len(W), 'irf6': float(irf[6]), 'n_obs_lp': None}
 for tag, recs in (
     ('primary_negative_growth', [rec_neg]),

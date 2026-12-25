@@ -1,5 +1,5 @@
 """Extended Data figures: ED3 (calibration and validation), ED4 (null ladder cross-calibration),
-ED6 (power, consistent construction). ED1, ED2, ED5, ED7 come from extended_data_1_2_5_7.py."""
+ED6 (power of the simulation-based test). ED1, ED2, ED5, ED7 come from extended_data_1_2_5_7.py."""
 
 import os as _os, sys as _sys  # repository paths (see paths.py)
 
@@ -60,8 +60,8 @@ rows = [
     ('El Niño, studentized', p13['CM']['negctl_stud']['FPR'], *p13['CM']['negctl_stud']['CI']),
     ('Global temp., raw', neg['BK']['negctl']['rate'], *neg['BK']['negctl']['CI']),
     ('Global temp., studentized', p13['BK']['negctl_stud_h6']['FPR'], *p13['BK']['negctl_stud_h6']['CI']),
-    ('Local panel, 5-lag F', bh['negctl']['S1']['FPR'], *bh['negctl']['S1']['CI']),
-    ('Local panel, contemp. F', bh['negctl']['S2']['FPR'], *bh['negctl']['S2']['CI']),
+    ('Local temperature, five lags', bh['negctl']['S1']['FPR'], *bh['negctl']['S1']['CI']),
+    ('Local temperature, same year', bh['negctl']['S2']['FPR'], *bh['negctl']['S2']['CI']),
 ]
 y = np.arange(len(rows))[::-1]
 ax.axvline(0.05, color=TXT2, lw=1, ls=(0, (3, 3)))
@@ -115,7 +115,7 @@ ax.legend(
     loc='upper right',
 )
 ax.set_title(
-    'b  Forced historical simulations as pseudo-observed\n    climates (all start years, 1870s–1880s)',
+    'b  Forced historical simulations as pseudo-observed\n    climates (all start years)',
     loc='left',
     fontsize=8,
     color=TXT,
@@ -171,7 +171,7 @@ fig, axs = plt.subplots(1, 3, figsize=(10.4, 2.8), dpi=200, sharex=True)
 panels = [
     ('a  El Niño', c14['CM']['ladder'], ('raw', 'stud'), True),
     ('b  Global temperature (6 years)', c14['BK']['ladder'], ('raw', 'stud'), True),
-    ('c  Local panel', b14['ladder'], ('S1', 'S2'), False),
+    ('c  Local temperature', b14['ladder'], ('S1', 'S2'), False),
 ]
 gl = {'G1': 'white noise', 'G2': 'AR(1)', 'G3': 'block bootstrap'}
 for ax, (ttl, L, sts, hasH) in zip(axs, panels):
@@ -209,7 +209,7 @@ axs[0].legend(
 axs[2].legend(
     handles=[
         plt.Line2D([], [], marker='o', color=S1, lw=0, label='5-lag F'),
-        plt.Line2D([], [], marker='o', color=S3, lw=0, label='contemporaneous F'),
+        plt.Line2D([], [], marker='o', color=S3, lw=0, label='same-year F'),
     ],
     frameon=False,
     fontsize=6.6,
@@ -218,58 +218,45 @@ axs[2].legend(
 fig.tight_layout()
 fig.savefig(O + 'ed4_ladder.png')
 plt.close(fig)
-# ---------------- ED Fig 6: power, consistent construction vs planted effect added to the observed outcome
-fig, ax = plt.subplots(figsize=(6.6, 3.0), dpi=200)
-mp = lambda d, ks, m: np.mean([d[k][m]['power'] for k in ks])
+# ---------------- power of the simulation-based test for effects of the published size and twice that size (column "Power" of Table 1)
+de = J('detectable_effects.json')
+at = lambda k, m: de[k]['power'][de[k]['multiples'].index(m)]
+hur = y14['power_consistent']
 des = [
-    (
-        'El Niño\n(5-year, stud.)',
-        c15['CM']['power_stud_consistent']['1x']['power'],
-        c15['CM']['power_stud_consistent']['2x']['power'],
-        0.50,
-    ),
-    (
-        'Global temperature\n(6-year, stud.)',
-        mp(c15['BK']['power_stud_consistent'], ('seed41', 'seed140'), '1x'),
-        mp(c15['BK']['power_stud_consistent'], ('seed41', 'seed140'), '2x'),
-        0.47,
-    ),
-    (
-        'Cyclones and\ngrowth (stud.)',
-        bk15['KR']['power_stud_consistent']['1x']['power'],
-        bk15['KR']['power_stud_consistent']['2x']['power'],
-        0.24,
-    ),
-    (
-        'Local panel\n(cumulative F)',
-        mp(bk15['BHM']['power_S1_lowo'], ('seed12', 'seed140'), '1x'),
-        mp(bk15['BHM']['power_S1_lowo'], ('seed12', 'seed140'), '2x'),
-        0.10,
-    ),
-    (
-        'US hurricanes\n(172 months, raw)',
-        y14['power_consistent']['1x']['power'],
-        y14['power_consistent']['2x']['power'],
-        0.078,
-    ),
+    ('Global temperature, country panel, 1960–2019 (6 years)', at('PANEL60', 1), at('PANEL60', 2)),
+    ('Global temperature, country panel, 1860–2019 (6 years)', at('PANEL160', 1), at('PANEL160', 2)),
+    ('Global temperature, world output, 1960–2019 (6 years)', at('BK60', 1), at('BK60', 2)),
+    ('Global temperature, world output, 1860–2019 (6 years)', at('BK160', 1), at('BK160', 2)),
+    ('El Niño and country growth (5 years)', at('CM', 1), at('CM', 2)),
+    ('Tropical cyclones and country growth (8 years)', at('KR', 1), at('KR', 2)),
+    ('US hurricanes and state mortality (172 months)', hur['1x']['power'], hur['2x']['power']),
+    ('Local temperature and country growth (5 years)', at('BHM', 1), at('BHM', 2)),
 ]
-x = np.arange(len(des))
-w = 0.26
-ax.bar(x - w, [d[3] for d in des], w * 0.92, color=GRID, label='1×, first construction (raw)')
-ax.bar(x, [d[1] for d in des], w * 0.92, color=S1, label='1×, consistent construction')
-ax.bar(x + w, [d[2] for d in des], w * 0.92, color=S2, label='2×, consistent construction')
-for i, d in enumerate(des):
-    for dx, v in ((-w, d[3]), (0, d[1]), (w, d[2])):
-        ax.text(i + dx, v + 0.015, f'{v:.2f}', ha='center', fontsize=6.4, color=TXT)
-ax.axhline(0.05, color=TXT2, lw=1, ls=(0, (3, 3)))
-ax.axhline(0.5, color=TXT2, lw=0.8, ls=(0, (1, 2)))
-ax.set_xticks(x)
-ax.set_xticklabels([d[0] for d in des], fontsize=7.4, color=TXT)
-ax.set_ylim(0, 1.08)
-ax.yaxis.set_major_formatter(pct)
-ax.set_ylabel('Power of the simulation-based test')
-ax.legend(frameon=False, fontsize=7, loc='upper right')
-ax.grid(axis='y', color=GRID, lw=0.8)
+fig, ax = plt.subplots(figsize=(6.6, 3.7), dpi=200)
+y = np.arange(len(des))[::-1]
+h = 0.36
+ax.barh(y + h / 2, [d[1] for d in des], h * 0.9, color=S1, label='effect of the published size')
+ax.barh(y - h / 2, [d[2] for d in des], h * 0.9, color=S2, label='twice the published size')
+for yy, d in zip(y, des):
+    for dy, v in ((h / 2, d[1]), (-h / 2, d[2])):
+        ax.text(
+            v + 0.01,
+            yy + dy,
+            f'{v:.0%}',
+            va='center',
+            fontsize=6.6,
+            color=TXT,
+            bbox=dict(fc='white', ec='none', pad=0.5),
+        )
+ax.axvline(0.05, color=TXT2, lw=1, ls=(0, (3, 3)))
+ax.axvline(0.8, color=TXT2, lw=0.8, ls=(0, (1, 2)))
+ax.set_yticks(y)
+ax.set_yticklabels([d[0] for d in des], fontsize=7.2, color=TXT)
+ax.set_xlim(0, 1.08)
+ax.xaxis.set_major_formatter(pct)
+ax.set_xlabel('How often the simulation-based test detects the effect', fontsize=8)
+ax.legend(frameon=False, fontsize=7, loc='lower center', bbox_to_anchor=(0.32, 1.0), ncol=2)
+ax.grid(axis='x', color=GRID, lw=0.8)
 ax.set_axisbelow(True)
 fig.tight_layout()
 fig.savefig(O + 'ed6_power_v3.png')

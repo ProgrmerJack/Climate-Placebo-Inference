@@ -37,10 +37,20 @@ neg = json.load(open(R + 'pi_negctl.json'))
 # ---------------- Fig nulls (v2): placebo distributions with the observed (reproduced) estimate
 z = np.load(R + 'fig_data.npz')
 panels = [
-    ('cm', 'El Niño: 5-year cumulative effect\nat Peru teleconnection', 100, 'pp of growth per unit E-index'),
-    ('bk', 'Global temperature shock:\nGDP response at 6 years', 1, 'log points per unit shock'),
-    ('kr', 'Cyclones: cumulative growth effect,\nlags 0–8 (OLS reproduction)', 100, 'pp per unit exposure share'),
-    ('yh', 'Hurricanes: cumulative mortality,\n172 months', 1, 'deaths per 100,000 per m/s'),
+    (
+        'cm',
+        'El Niño: five-year effect\nin a country linked like Peru',
+        100,
+        'percentage points of growth\nper unit of the E index',
+    ),
+    ('bk', 'Global temperature shock:\nGDP response at 6 years', 1, 'log points of GDP per °C'),
+    (
+        'kr',
+        'Cyclones: cumulative growth effect,\nlags 0–8 (least squares)',
+        100,
+        'percentage points of growth\nper unit of exposure share',
+    ),
+    ('yh', 'Hurricanes: cumulative mortality,\n172 months', 1, 'deaths per 100,000\nper m/s of wind'),
 ]
 fig, axs = plt.subplots(1, 4, figsize=(9.6, 2.8), dpi=200)
 for ax, (k, title, sc, xl) in zip(axs, panels):
@@ -61,16 +71,9 @@ for ax, (k, title, sc, xl) in zip(axs, panels):
         color=TXT,
     )
     ax.set_xlabel(xl, fontsize=7.5)
-    ax.set_ylabel('placebo windows (count)', fontsize=7) if k == 'cm' else None
+    ax.set_ylabel('simulated climates (number)', fontsize=7) if k == 'cm' else None
     ax.tick_params(axis='y', labelsize=6.5)
-fig.text(
-    0.01,
-    0.005,
-    'Histograms: estimates from placebo climates (CMIP6 pre-industrial control runs; STORM synthetic cyclones). p: raw-estimate simulation-based test. Hurricane panel: power 7–10% (Extended Data Fig. 7).',
-    fontsize=6.8,
-    color=TXT2,
-)
-fig.tight_layout(rect=(0, 0.05, 1, 1))
+fig.tight_layout()
 fig.savefig(O + 'fig_nulls_v3.png')
 plt.close(fig)
 print('nulls ok')

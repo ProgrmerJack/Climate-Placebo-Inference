@@ -95,8 +95,8 @@ bl = json.load(open(R + 'bk_1860_2019.json'))
 fig, axs = plt.subplots(1, 4, figsize=(11.6, 2.8), dpi=200, sharey=False)
 pan = [
     (
-        'El Niño (CR1 by country)',
-        'cumulative lags 0..k (years)',
+        'El Niño (country-clustered errors)',
+        'cumulative lags 0 to k (years)',
         list(range(6)),
         [bc['B_CM'][str(k)] for k in range(6)],
         1.0,
@@ -116,7 +116,7 @@ pan = [
         0.30,
     ),
     (
-        'Local temperature (CR1 by country)',
+        'Local temperature (joint test)',
         'number of temperature lags J',
         [0, 1, 3, 5],
         [bh['B_BHM'][f'J{j}'] for j in (0, 1, 3, 5)],
@@ -139,11 +139,11 @@ for ax, (ttl, xl, xs, d, ymax) in zip(axs, pan):
     ax.set_axisbelow(True)
     ax.text(xs[-1], f[-1] + (0.04 if ymax == 1 else 0.012), f'{f[-1]:.0%}', ha='center', fontsize=7.5, color=TXT)
     ax.text(xs[0], f[0] + (0.04 if ymax == 1 else 0.012), f'{f[0]:.0%}', ha='center', fontsize=7.5, color=TXT)
-axs[0].set_ylabel('False-positive rate (95% CI)')
+axs[0].set_ylabel('False-alarm rate (95% CI)')
 fig.text(
     0.01,
     0.01,
-    'Dashed line: nominal 5%. Each point: share of physically simulated placebo climates (CMIP6 pre-industrial control runs) in which the study-style test rejects at 5%.',
+    "Dashed line: nominal 5%. Each point: share of simulated climates (CMIP6 pre-industrial control runs) in which the study's test rejects at the 5% level.",
     fontsize=7,
     color=TXT2,
 )

@@ -11,7 +11,7 @@ if [[ "${REBUILD_PLACEBOS:-0}" == "1" ]]; then
   run pipeline/01_climate_placebos/reconstruct_enso_1871_2019.py
 fi
 
-# 03 case studies: reproduction + placebo audit
+# 03 case studies: reproductions and placebo tests
 run pipeline/03_case_studies/callahan_mankin.py
 run pipeline/03_case_studies/bilal_kanzig.py
 run pipeline/03_case_studies/krichene.py
@@ -26,7 +26,7 @@ if [[ "${REBUILD_PLACEBOS:-0}" == "1" ]]; then          # need the control-run f
   run pipeline/01_climate_placebos/build_country_tas_historical.py
 fi
 
-# 04 inference audit
+# 04 inference: corrections, calibration and power
 for s in remedies physics_null_calibration_power fixedb_check cyclone_tiebreak_sensitivity collect_null_distributions \
          horizons_calibrated_intervals burke_hsiang_miguel_placebo bhm_twoway_studentized_intervals \
          bhm_comovement_diagnostics bhm_fpr_by_model studentized_negcontrols_multiplicity noaa_negcontrol_familywise; do
@@ -41,7 +41,8 @@ for s in plan14_enso_globaltemp plan14_local_panel plan14_cyclones_growth plan14
          plan19_out_of_sample_1900_1959 plan19_posthoc_enso_excluding_war_years plan19_posthoc_enso_median_teleconnection \
          enso_study_bootstrap global_temperature_1860_2019 global_temperature_identical_processing detrending_checks \
          enso_same_countries local_panel_forced_check global_temperature_panel_scc detectable_effects \
-         exaggeration record_length multiplicity_sensitivity; do
+         distinguishing_tests influential_years exaggeration record_length multiplicity_sensitivity \
+         local_temperature_persistence world_wars_other_data leave_out_years cost_of_carbon_update; do
   run pipeline/05_robustness/$s.py
 done
 

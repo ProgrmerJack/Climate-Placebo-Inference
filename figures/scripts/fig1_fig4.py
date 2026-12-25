@@ -10,6 +10,7 @@ _sys.path.insert(
 )
 from paths import *  # noqa: F401,F403  ROOT, DATA, RAW, DERIVED, PICTRL, RESULTS, FIG, LIB, PIPE
 import json, numpy as np, matplotlib
+from scipy import stats
 
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -33,6 +34,21 @@ pct = matplotlib.ticker.PercentFormatter(1.0, decimals=0)
 J = lambda f: json.load(open(R + f))
 c14 = J('plan14_cmbk.json')
 f = lambda d: (d['FPR'], d['CI'][0], d['CI'][1])
+pre = {
+    k: J('plan13.json')[k]['real_exposure_negctl'] for k in ('CM', 'BK')
+}  # observed climates before the outcome period
+
+
+def cp(rate, n):
+    """rate with its 95% Clopper-Pearson interval"""
+    k = round(rate * n)
+    return (
+        k / n,
+        stats.beta.ppf(0.025, k, n - k + 1) if k else 0.0,
+        stats.beta.ppf(0.975, k + 1, n - k) if k < n else 1.0,
+    )
+
+
 fig, ax = plt.subplots(figsize=(7.2, 4.0), dpi=200)
 L, Lb, Lc = c14['CM']['ladder'], c14['BK']['ladder'], J('bk_1860_2019.json')
 src = [
@@ -61,7 +77,12 @@ src = [
         f(Lb['G3']['FPR_study']),
         f(Lc['ladder']['block5']['FPR']),
     ),
-    ('Observed before the outcome period', (16 / 30, 0.343, 0.717), (1 / 38, 0.001, 0.138), None),
+    (
+        'Observed before the outcome period',
+        cp(pre['CM']['FPR_cr1'], pre['CM']['n_windows']),
+        cp(pre['BK']['FPR_nw'], pre['BK']['n_windows']),
+        None,
+    ),
 ]
 y = np.arange(len(src))[::-1]
 ax.axvline(0.05, color=TXT2, lw=1, ls=(0, (3, 3)))

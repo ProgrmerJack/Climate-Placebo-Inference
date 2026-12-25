@@ -75,18 +75,23 @@ def capital_response():
 CK = capital_response()
 
 
-def damage(gdp, temperature, max_year=10):
-    """damage function zeta(t) = A exp(-B t)(1 - exp(-C t)) matched to the output response (per cent) given the temperature response, horizons 0-10"""
-    y = np.asarray(gdp, float) / 100
+def output_matrix(temperature):
+    """matrix that turns a damage function into the response of log output, given the temperature response in years 0-10 (continued by an exponential as in the original)"""
     T0 = np.asarray(temperature, float)
     T2 = T0[1:][T0[1:] > 0]
-    b = np.mean(np.log(T2)) / np.mean(np.arange(1, len(y)))
-    T = np.r_[T0, np.exp(b * TIMES[len(y) :])]
+    b = np.mean(np.log(T2)) / np.mean(np.arange(1, len(T0)))
+    T = np.r_[T0, np.exp(b * TIMES[len(T0) :])]
     L = np.zeros((NT, NT))
     i, j = np.tril_indices(NT, -1)
     L[i, j] = T[i - j]
     L[np.arange(NT), np.arange(NT)] = 1
-    H = (L + ALPHA * CK @ L)[: max_year + 1]
+    return L + ALPHA * CK @ L
+
+
+def damage(gdp, temperature, max_year=10):
+    """damage function zeta(t) = A exp(-B t)(1 - exp(-C t)) matched to the output response (per cent) given the temperature response, horizons 0-10"""
+    y = np.asarray(gdp, float) / 100
+    H = output_matrix(temperature)[: max_year + 1]
     shape = lambda q: np.exp(-q[0] * TIMES) * (1 - np.exp(-q[1] * TIMES))
     amp = lambda r: np.clip((r @ y) / max(r @ r, 1e-300), -10, 10)  # bounds on A as in the original
 

@@ -1,6 +1,6 @@
 """Global temperature (Bilal & Kanzig): observed and placebo climates processed identically, with and without the actual climate forcing. Added after the
-main results were known. Nothing is detrended (as in the study, and in the main analysis since this check; the first version detrended the placebo
-windows only, which control_detrended_first reproduces; both_detrended treats both series that way). Placebos are control-run windows alone or plus the actual forced history F: the multi-model
+main results were known. Nothing is detrended, as in the study and in the main analysis
+(control_detrended_first detrends the placebo windows only, both_detrended treats both series that way). Placebos are control-run windows alone or plus the actual forced history F: the multi-model
 mean global temperature of historical + SSP2-4.5 runs for 1957-2019 (data/derived/cmip6_hist_ssp245) or 1850-2021 (data/derived/bhm_country_tas_historical).
 Because F is not random, the placebo mean need not be zero; p-values are given uncentred (|T|) and centred on the placebo mean (Borusyak & Hull 2023).
 Parts: A 1960-2019 sample; B 1860-2019 sample; each with the response to F alone, F split into smooth and other parts, observed-series detrending,
@@ -18,6 +18,7 @@ _sys.path.insert(
 from paths import *  # noqa: F401,F403  ROOT, DATA, RAW, DERIVED, PICTRL, RESULTS, FIG, LIB, PIPE
 import glob, json, os, numpy as np, pandas as pd
 from scipy import stats
+from bk_panel import output_effect
 
 # 1860-2019 model and helpers (ci, rate, pval, rng, ar1, detr, lpl, shockL, filt6, U, ...)
 exec(
@@ -186,9 +187,8 @@ for fn in sorted(glob.glob(f'{DERIVED}/cmip6_hist_ssp245/gmst_*.npz')):
         act[os.path.basename(fn)[5:-4]] = z['T'] - z['T'].mean()
 irf = pd.read_csv(f'{RAW}/bilal_kanzig/gshock_tsS.tab', sep='\t').blnrgdppc_world_pwt.values
 irfL = pd.read_csv(f'{RAW}/bilal_kanzig/gshock_tsL.tab', sep='\t').blnrgdppc_world_bud.values
-effect = lambda s, r: np.array([sum(r[min(t - k, 10)] * s[k] for k in range(t + 1)) for t in range(len(s))])
-y60 = ly0 - effect(np.asarray(sh0, float), irf)
-yL = lyL - effect(shL0, irfL)
+y60 = ly0 - output_effect(sh0, irf, 2)
+yL = lyL - output_effect(shL0, irfL, P)
 _dy = np.r_[np.nan, np.diff(ly0)]
 _Y = shift(ly0, -6) - shift(ly0, 1)
 _Z = np.column_stack(

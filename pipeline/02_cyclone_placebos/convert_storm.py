@@ -8,7 +8,7 @@ _sys.path.insert(
     or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..')),
 )
 from paths import *  # noqa: F401,F403  ROOT, DATA, RAW, DERIVED, PICTRL, RESULTS, FIG, LIB, PIPE
-import zipfile, io, numpy as np, pandas as pd
+import zipfile, numpy as np, pandas as pd
 
 Z = zipfile.ZipFile(f'{RAW}/cyclones/storm/STORMV4.zip')
 cols = ['year', 'month', 'tcnum', 'step', 'basin', 'lat', 'lon', 'pres', 'vmax', 'rmax', 'cat', 'landfall', 'dist2land']

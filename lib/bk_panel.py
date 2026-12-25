@@ -4,6 +4,24 @@ other regressors are partialled out once and the rest works on year-by-year sums
 
 import numpy as np, pandas as pd
 
+WARS = (*range(1914, 1919), *range(1939, 1946))  # years of the two world wars
+# The study reports the social cost of carbon in 2024 dollars, the conventional estimates (US$185, 5-95% range 44-413; Rennert et al. 2022) and the synthesis of
+# the literature (Moore et al. 2024) are in 2020 dollars. Wherever a script or a result key says 185 (44, 413), it means dollars of 2020 and uses 185 * USD2020
+# in the study's growth model. US GDP deflator 2024 / 2020: 119.03 / 100 (World Bank, NY.GDP.DEFL.ZS).
+USD2020 = 1.19
+
+
+def output_effect(s, irf, lags):
+    """output path that follows the global temperature shocks s if output responds as published (irf, years 0-10, last value kept). Successive shocks are
+    correlated, and the study's regressions control for the last shocks, so their coefficients give the response to the part of a shock that these do not
+    predict, the later shocks it brings included. The response is therefore applied to that part (residual of s on its own last values, as many as the
+    regression holds fixed); applied to the whole of each shock, the persistence would count twice."""
+    s = np.nan_to_num(np.asarray(s, float))
+    n = len(s)
+    X = np.column_stack([np.ones(n)] + [np.r_[np.zeros(k), s[: n - k]] for k in range(1, lags + 1)])
+    u = s - X @ np.linalg.lstsq(X, s, rcond=None)[0]
+    return np.convolve(u, np.asarray(irf, float)[np.minimum(np.arange(n), 10)])[:n]
+
 
 class Panel:
     def __init__(self, path, sample, irf):
@@ -14,6 +32,7 @@ class Panel:
         self.years = np.arange(self.y0, self.y1 + 1)
         self.nT = len(self.years)
         self.irf = np.asarray(irf, float)
+        self.skip = ()  # years left out as years of the shock
         d = pd.read_stata(path, convert_categoricals=False)
         d['year'] = d.year.astype(int)
         v, w = ('lnrgdppc_pwt', 'lnrgdppc_world_pwt') if S else ('lnrgdppc_bud', 'lnrgdppc_world_bud')
@@ -50,9 +69,7 @@ class Panel:
         return o
 
     def effect(self, s):
-        return np.array(
-            [sum(self.irf[min(t - k, 10)] * s[k] for k in range(t + 1)) for t in range(self.nT)]
-        )  # output data are 100 x log
+        return output_effect(s, self.irf, self.P)  # output data are 100 x log
 
     def prepare(self, h, m=0.0):
         """partial out everything except the shock for horizon h, with m times the published effect removed from country and world output"""
@@ -75,6 +92,7 @@ class Panel:
         )
         ok = np.isfinite(dep) & np.all([np.isfinite(z) for z in Z], 0)
         ok[:P] = False
+        ok[np.isin(self.y0 + np.arange(self.nT), self.skip)] = False
         t, c = np.where(ok)
         D = np.zeros((len(t), self.nT))
         D[np.arange(len(t)), t] = 1
